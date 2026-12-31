@@ -8,7 +8,7 @@
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: #000; font-family: system-ui, -apple-system, sans-serif; }
     #panorama { width: 100%; height: 100%; }
-    #viewfinder { position: fixed; pointer-events: none; z-index: 15; border: 2px solid rgba(255,255,255,0.75); box-shadow: 0 0 0 9999px rgba(0,0,0,0.35); border-radius: 4px; display: none; }
+    #viewfinder { position: fixed; pointer-events: none; z-index: 15; border: 2px solid rgba(255,255,255,0.85); box-shadow: 0 0 0 9999px rgba(0,0,0,0.35); border-radius: 4px; display: none; }
     .title { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,0.85); font-size: 13px; letter-spacing: 1px; background: rgba(0,0,0,0.35); padding: 5px 16px; border-radius: 20px; backdrop-filter: blur(6px); z-index: 10; pointer-events: none; white-space: nowrap; }
     .scene-nav { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 10; max-width: 92vw; overflow-x: auto; overflow-y: hidden; padding: 4px 2px; scrollbar-width: none; }
     .scene-nav::-webkit-scrollbar { display: none; }
@@ -21,7 +21,7 @@
     .btn-tutorial { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3); padding: 7px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; backdrop-filter: blur(6px); white-space: nowrap; }
     .btn-tutorial:hover { background: rgba(255,255,255,0.28); }
     .btn-download { background: #fff; color: #000; border: none; padding: 7px 14px; border-radius: 20px; font-size: 12px; cursor: pointer; font-weight: 600; white-space: nowrap; }
-    .btn-download:disabled { background: rgba(255,255,255,0.25); color: rgba(255,255,255,0.5); cursor: not-allowed; font-weight: 400; }
+    .btn-download.locked { background: rgba(255,255,255,0.28); color: rgba(255,255,255,0.65); font-weight: 400; cursor: pointer; }
     .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(4px); z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px; }
     .modal-overlay.open { display: flex; }
     .modal-box { background: #111; color: #e5e5e5; border: 1px solid #333; border-radius: 16px; width: 100%; max-width: 620px; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; }
@@ -60,10 +60,9 @@
     .cam-title { font-weight: 600; color: #fff; font-size: 12px; }
     .cam-label { font-size: 10px; color: #888; margin-bottom: 3px; }
     .cam-btns { display: flex; gap: 4px; flex-wrap: wrap; }
-    .cam-btns button { background: #2a2a2a; color: #ccc; border: 1px solid #444; padding: 3px 7px; border-radius: 8px; font-size: 10px; cursor: pointer; }
+    .cam-btns button { background: #2a2a2a; color: #ccc; border: 1px solid #444; padding: 4px 8px; border-radius: 8px; font-size: 11px; cursor: pointer; }
     .cam-btns button.active { background: #fff; color: #000; border-color: #fff; }
-    .cam-btns button:disabled { opacity: 0.35; cursor: not-allowed; }
-    .cam-hint { font-size: 10px; color: #666; line-height: 1.45; }
+    .cam-hint { font-size: 10px; color: #777; line-height: 1.45; }
     .cam-export { background: #fff; color: #000; border: none; padding: 9px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .cam-export:disabled { background: rgba(255,255,255,0.3); color: rgba(0,0,0,0.5); cursor: not-allowed; }
     .cam-export-progress { height: 3px; background: rgba(255,255,255,0.15); border-radius: 2px; overflow: hidden; display: none; }
@@ -75,6 +74,36 @@
     .tutorial-menu-box { background: #111; border: 1px solid #333; border-radius: 14px; padding: 16px; width: 240px; display: flex; flex-direction: column; gap: 8px; }
     .tutorial-menu-box button { background: #222; color: #fff; border: 1px solid #444; padding: 12px; border-radius: 10px; font-size: 13px; cursor: pointer; text-align: left; }
     .tutorial-menu-box button:hover { background: #333; }
+
+    /* ===== 游戏引导式入站教程 ===== */
+    .guide-overlay { position: fixed; inset: 0; z-index: 300; display: none; pointer-events: none; }
+    .guide-overlay.visible { display: block; }
+    .guide-mask { position: fixed; inset: 0; background: transparent; pointer-events: auto; }
+    .guide-highlight {
+      position: fixed; border: 2.5px solid #fff; border-radius: 12px;
+      box-shadow: 0 0 0 9999px rgba(0,0,0,0.58);
+      background: transparent;
+      pointer-events: none;
+      transition: all 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 301;
+    }
+    .guide-tip {
+      position: fixed; z-index: 302;
+      background: #181818; color: #fff; border: 1px solid #444;
+      border-radius: 12px; padding: 14px 18px; max-width: 280px;
+      font-size: 13px; line-height: 1.6;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.65);
+      pointer-events: auto;
+      transition: all 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .guide-tip .guide-step { font-size: 11px; color: #888; margin-bottom: 6px; }
+    .guide-tip .guide-title { font-weight: 600; margin-bottom: 4px; font-size: 14px; }
+    .guide-tip .guide-desc { color: #ccc; font-size: 12px; }
+    .guide-tip .guide-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 8px; }
+    .guide-tip .guide-skip { background: none; border: none; color: #999; font-size: 12px; cursor: pointer; padding: 4px 0; }
+    .guide-tip .guide-skip:hover { color: #fff; }
+    .guide-tip .guide-next { background: #fff; color: #000; border: none; padding: 6px 16px; border-radius: 16px; font-size: 12px; font-weight: 600; cursor: pointer; }
+
     @media (max-width: 640px) {
       .camera-panel { display: none; width: calc(100vw - 24px); right: 12px; left: 12px; bottom: 64px; }
       .camera-panel.mobile-open { display: flex; }
@@ -83,6 +112,7 @@
       .download-bar .btn-tutorial { padding: 7px 9px; font-size: 11px; }
       .download-bar .btn-download { padding: 7px 11px; font-size: 11px; }
       .title { font-size: 11px; padding: 4px 12px; top: 8px; }
+      .guide-tip { max-width: 230px; padding: 12px 14px; font-size: 12px; }
     }
   </style>
 </head>
@@ -96,7 +126,8 @@
   <div class="download-bar">
     <button class="btn-tutorial" id="btnLocalImport">📁 导入</button>
     <button class="btn-tutorial" id="btnTutorial">📖 教程</button>
-    <button class="btn-download" id="btnDownload" disabled>⬇ 原图</button>
+    <!-- 注意：不使用 disabled，改用 locked 样式，保证点击必触发教程弹窗 -->
+    <button class="btn-download locked" id="btnDownload">⬇ 原图</button>
   </div>
 
   <input type="file" id="localFileInput" accept="image/jpeg,image/png,image/webp,image/*" multiple style="display:none;" />
@@ -104,12 +135,13 @@
   <button class="cam-toggle" id="camToggle">📷 导出</button>
   <div class="camera-panel" id="cameraPanel">
     <div class="cam-title">📷 虚拟相机 · 取景导出</div>
-    <div><div class="cam-label">画幅比例</div><div class="cam-btns" id="camRatioBtns"></div></div>
-    <div><div class="cam-label">导出分辨率</div><div class="cam-btns" id="camResBtns"></div></div>
-    <div><div class="cam-label">导出格式</div><div class="cam-btns" id="camFmtBtns"></div></div>
-    <div class="cam-hint">拖动主画面瞄准目标，白框为导出范围。</div>
+    <div>
+      <div class="cam-label">画幅比例</div>
+      <div class="cam-btns" id="camRatioBtns"></div>
+    </div>
+    <div class="cam-hint">拖动主画面瞄准目标，白框内为导出范围。自动按取景框完整像素导出 JPG。</div>
     <div class="cam-export-progress" id="camExportProgress"><div class="cam-export-progress-bar" id="camExportProgressBar"></div></div>
-    <button class="cam-export" id="btnExportCamera">⬇ 导出当前视角</button>
+    <button class="cam-export" id="btnExportCamera">⬇ 导出当前取景</button>
   </div>
 
   <!-- 教程二级菜单 -->
@@ -124,10 +156,13 @@
   <div class="modal-overlay" id="panoTutorialOverlay">
     <div class="modal-box">
       <div class="modal-header">
-        <h2>下载前必读：如何正确查看 360 全景照片</h2>
+        <h2>全景照片怎么查看</h2>
         <button class="modal-close" id="panoTutorialClose">×</button>
       </div>
       <div class="modal-body" id="panoTutorialBody">
+        <div class="highlight" style="border-left-color:#ffb020; background:#2a2416; color:#ffb020; margin-bottom:12px; font-weight:600;">
+          要看完这个教程，滑动到底部才能下载。
+        </div>
         <p>你即将下载的是<strong>未经压缩的原始全景照片</strong>（2:1 等距柱状投影）。普通看图软件会显示为拉伸长条图，这不是文件损坏。请花 30 秒了解正确查看方式。</p>
         <h3>一、电脑端：免费高清全景查看软件</h3>
         <ul>
@@ -149,8 +184,8 @@
         <div class="highlight"><strong>总结：</strong>电脑用 PanoViewer / JeekPano；手机只有三星原生相册直接看，其他用 360PV / Immuch360。本网站不依赖 GPano，只要 2:1 等距柱状投影即可正常渲染。</div>
       </div>
       <div class="modal-footer">
-        <span class="modal-hint" id="panoTutorialHint">请滚动到底部以启用下载</span>
-        <button class="btn-confirm" id="panoTutorialConfirm" disabled>我已看完，启用下载</button>
+        <span class="modal-hint" id="panoTutorialHint">滑动到底部才能下载</span>
+        <button class="btn-confirm" id="panoTutorialConfirm" disabled>滑动到底部解锁下载</button>
       </div>
     </div>
   </div>
@@ -171,10 +206,9 @@
         </ul>
         <h3>虚拟相机导出</h3>
         <ul>
-          <li>右下角面板选择<strong>画幅比例</strong>（16:9 / 4:3 / 1:1 / 9:16 / 3:2）和<strong>分辨率</strong>（2K / 4K / 8K）。</li>
+          <li>右下角面板选择<strong>画幅比例</strong>（16:9 / 4:3 / 1:1 / 9:16 / 3:2）。</li>
           <li>拖动主画面将想截取的区域移到中央，画面中的<strong>白色框</strong>就是导出范围。</li>
-          <li>点击“导出当前视角”，自动下载高清平面图。</li>
-          <li>8K 在部分设备上会自动降级到安全尺寸，不会失败。</li>
+          <li>点击“导出当前取景”，自动按取景框原生完整像素直接导出高清 <strong>JPG</strong> 平面图。</li>
         </ul>
         <h3>本地导入</h3>
         <ul>
@@ -188,8 +222,7 @@
         </ul>
         <h3>下载原图</h3>
         <ul>
-          <li>首次点击「⬇ 原图」会强制弹出全景图查看教程，看完并滚动到底部后才能下载。</li>
-          <li>之后再次点击直接下载，不再重复弹教程。</li>
+          <li>点击「⬇ 原图」会强制弹出“全景照片怎么查看”教程，必须滑动到教程底部才能启用下载。</li>
         </ul>
       </div>
       <div class="modal-footer">
@@ -223,6 +256,21 @@
     </div>
   </div>
 
+  <!-- 游戏引导式入站教程 -->
+  <div class="guide-overlay" id="guideOverlay">
+    <div class="guide-mask" id="guideMask"></div>
+    <div class="guide-highlight" id="guideHighlight"></div>
+    <div class="guide-tip" id="guideTip">
+      <div class="guide-step" id="guideStep"></div>
+      <div class="guide-title" id="guideTitle"></div>
+      <div class="guide-desc" id="guideDesc"></div>
+      <div class="guide-actions">
+        <button class="guide-skip" id="guideSkip">跳过引导</button>
+        <button class="guide-next" id="guideNext">下一步</button>
+      </div>
+    </div>
+  </div>
+
   <div class="loading-overlay visible" id="loadingOverlay">
     <div class="loading-content">
       <div class="loading-icon">🌐</div>
@@ -239,7 +287,7 @@
     "use strict";
 
     // ============================================================
-    // 1. 场景配置（只改这里）
+    // 1. 场景配置
     // ============================================================
     const scenes = [
       {
@@ -250,7 +298,8 @@
       }
     ];
 
-    const TUTORIAL_DONE_KEY = "pano_tutorial_done_v2";
+    const TUTORIAL_DONE_KEY = "pano_tutorial_done_v4";
+    const GUIDE_DONE_KEY = "pano_guide_done_v2";
 
     // ============================================================
     // 2. 全局状态
@@ -453,7 +502,15 @@
         autoRotateInactivityDelay: 3000
       });
       currentSceneId = scene.sceneId;
-      currentViewer.on("load", function() { hideLoading(); updateViewfinder(); });
+      currentViewer.on("load", function() {
+        hideLoading();
+        updateViewfinder();
+        try {
+          if (localStorage.getItem(GUIDE_DONE_KEY) !== "1") {
+            setTimeout(startGuide, 400);
+          }
+        } catch (e) {}
+      });
       setTimeout(function() { if (overlay.classList.contains("visible")) hideLoading(); }, 1500);
       updateActiveNavButton(scene.sceneId);
       updateViewfinder();
@@ -533,7 +590,7 @@
     try {
       if (localStorage.getItem(TUTORIAL_DONE_KEY) === "1") {
         tutorialCompleted = true;
-        btnDownload.disabled = false;
+        btnDownload.classList.remove("locked");
       }
     } catch (e) {}
 
@@ -554,18 +611,13 @@
       panoBody.scrollTop = 0;
       if (tutorialMode === "download") {
         panoClose.style.display = "none";
-        panoConfirm.textContent = "我已看完，开始下载";
       } else {
         panoClose.style.display = "";
-        panoConfirm.textContent = "我已看完";
       }
-      if (!tutorialCompleted) {
-        panoConfirm.disabled = true;
-        panoHint.textContent = "请滚动到底部以继续";
-      } else {
-        panoConfirm.disabled = false;
-        panoHint.textContent = "已看完，可以直接继续";
-      }
+      // 每次强制下载模式下，必须重新滚到底部才解锁
+      panoConfirm.disabled = true;
+      panoConfirm.textContent = "滑动到底部解锁下载";
+      panoHint.textContent = "要看完这个教程，滑动到底部才能下载";
     }
 
     panoClose.addEventListener("click", function() {
@@ -575,14 +627,20 @@
     panoOverlay.addEventListener("click", function(e) {
       if (e.target === panoOverlay && tutorialMode !== "download") panoOverlay.classList.remove("open");
     });
-    panoBody.addEventListener("scroll", function() {
-      if (tutorialCompleted) return;
+
+    function checkPanoTutorialBottom() {
       var atBottom = panoBody.scrollTop + panoBody.clientHeight >= panoBody.scrollHeight - 8;
-      if (atBottom) { panoConfirm.disabled = false; panoHint.textContent = "已到底部，可以继续"; }
-    });
+      if (atBottom) {
+        panoConfirm.disabled = false;
+        panoConfirm.textContent = tutorialMode === "download" ? "我已看完，开始下载" : "我已看完";
+        panoHint.textContent = "已到底部，可以下载";
+      }
+    }
+    panoBody.addEventListener("scroll", checkPanoTutorialBottom);
+
     panoConfirm.addEventListener("click", function() {
       tutorialCompleted = true;
-      btnDownload.disabled = false;
+      btnDownload.classList.remove("locked");
       try { localStorage.setItem(TUTORIAL_DONE_KEY, "1"); } catch (e) {}
       panoOverlay.classList.remove("open");
       if (tutorialMode === "download") doDownload();
@@ -592,8 +650,12 @@
     siteCloseBtn.addEventListener("click", function() { siteOverlay.classList.remove("open"); });
     siteOverlay.addEventListener("click", function(e) { if (e.target === siteOverlay) siteOverlay.classList.remove("open"); });
 
+    // 只要点击原图按钮，如果未完成教程，直接弹窗
     btnDownload.addEventListener("click", function() {
-      if (!tutorialCompleted) { openPanoTutorial("download"); return; }
+      if (!tutorialCompleted) {
+        openPanoTutorial("download");
+        return;
+      }
       doDownload();
     });
 
@@ -612,176 +674,229 @@
     }
 
     // ============================================================
-    // 11. 虚拟相机
+    // 11. 虚拟相机（移除 2K/4K/8K 与格式选项，按取景框完整像素直接导出 JPG）
     // ============================================================
     var ASPECT_PRESETS = [
-      { label: "16:9", ratio: 16 / 9 }, { label: "4:3", ratio: 4 / 3 },
-      { label: "1:1", ratio: 1 }, { label: "9:16", ratio: 9 / 16 }, { label: "3:2", ratio: 3 / 2 }
-    ];
-    var RESOLUTION_PRESETS = [
-      { label: "2K", shortEdge: 1440 }, { label: "4K", shortEdge: 2160 }, { label: "8K", shortEdge: 4320 }
-    ];
-    var FORMAT_PRESETS = [
-      { label: "JPEG 0.92", mime: "image/jpeg", quality: 0.92 },
-      { label: "JPEG 1.0", mime: "image/jpeg", quality: 1.0 },
-      { label: "PNG 无损", mime: "image/png", quality: undefined }
+      { label: "16:9", ratio: 16 / 9 },
+      { label: "4:3", ratio: 4 / 3 },
+      { label: "1:1", ratio: 1 },
+      { label: "9:16", ratio: 9 / 16 },
+      { label: "3:2", ratio: 3 / 2 }
     ];
 
-    var offViewer = null, offDiv = null;
-    var selectedAspectRatio = 16 / 9, selectedShortEdge = 2160, selectedFormat = FORMAT_PRESETS[0];
+    var selectedAspectRatio = 16 / 9;
     var exporting = false;
 
     function safeMaxSide() {
       var c = document.createElement("canvas");
       var gl = c.getContext("webgl") || c.getContext("experimental-webgl");
-      return Math.min(gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096, 8192);
-    }
-    function calcDimensions(ratio, shortEdge, maxSide) {
-      var w, h;
-      if (ratio >= 1) { h = shortEdge; w = Math.round(shortEdge * ratio); }
-      else { w = shortEdge; h = Math.round(shortEdge / ratio); }
-      if (w > maxSide || h > maxSide) { var s = maxSide / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); }
-      return { width: w, height: h };
+      var maxTex = gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096;
+      return Math.min(maxTex || 4096, 8192);
     }
 
-    function getOffViewer(width, height) {
-      if (!offViewer) {
-        offDiv = document.createElement("div");
-        offDiv.style.cssText = "position:fixed;left:-9999px;top:-9999px;";
-        document.body.appendChild(offDiv);
-        offViewer = pannellum.viewer(offDiv, {
-          type: "equirectangular",
-          panorama: "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
-          autoLoad: true, showControls: false, autoRotate: 0, pixelRatio: 1
-        });
-      }
-      offDiv.style.width = width + "px";
-      offDiv.style.height = height + "px";
-      try { offViewer.resize(); } catch (e) {}
-      return offViewer;
-    }
-
-    function renderOffscreen(panoramaUrl, pitchDeg, yawDeg, hfovDeg, width, height, format) {
-      return new Promise(function(resolve, reject) {
-        var viewer = getOffViewer(width, height);
-        var done = false;
-        var timer = setTimeout(function() { if (!done) { done = true; reject(new Error("渲染超时")); } }, 25000);
-
-        function onLoad() {
-          if (done) return;
-          setTimeout(function() {
-            try {
-              viewer.setPitch(pitchDeg); viewer.setYaw(yawDeg); viewer.setHfov(hfovDeg);
-              viewer.getRenderer().render(
-                (pitchDeg * Math.PI) / 180, (yawDeg * Math.PI) / 180, (hfovDeg * Math.PI) / 180,
-                { returnImage: 'ImageBitmap' }
-              ).then(function(img) {
-                var c = document.createElement("canvas");
-                c.width = img.width; c.height = img.height;
-                c.getContext("2d").drawImage(img, 0, 0);
-                c.toBlob(function(blob) {
-                  done = true; clearTimeout(timer);
-                  resolve({ blob: blob, width: c.width, height: c.height });
-                }, format.mime, format.quality);
-              }).catch(function(err) { done = true; clearTimeout(timer); reject(err); });
-            } catch (err) { done = true; clearTimeout(timer); reject(err); }
-          }, 250);
-        }
-
-        viewer.off("load", onLoad);
-        viewer.on("load", onLoad);
-        viewer.setPanorama(panoramaUrl, { autoLoad: true });
+    function getImageSize(url) {
+      return new Promise(function(resolve) {
+        var img = new Image();
+        img.onload = function() { resolve({ width: img.naturalWidth, height: img.naturalHeight }); };
+        img.onerror = function() { resolve(null); };
+        img.src = url;
       });
     }
 
-    function updateViewfinder() {
-      if (!currentViewer || !currentSceneId) { viewfinder.style.display = "none"; return; }
+    function getViewfinderMetrics() {
       var container = document.getElementById("panorama");
       var cw = container.clientWidth, ch = container.clientHeight;
       var boxW = cw * 0.72, boxH = boxW / selectedAspectRatio;
       if (boxH > ch * 0.72) { boxH = ch * 0.72; boxW = boxH * selectedAspectRatio; }
+      return {
+        cw: cw,
+        ch: ch,
+        boxW: boxW,
+        boxH: boxH,
+        fracW: boxW / cw,
+        left: (cw - boxW) / 2,
+        top: (ch - boxH) / 2
+      };
+    }
+
+    function updateViewfinder() {
+      if (!currentViewer || !currentSceneId) { viewfinder.style.display = "none"; return; }
+      var m = getViewfinderMetrics();
       viewfinder.style.display = "block";
-      viewfinder.style.left = ((cw - boxW) / 2) + "px";
-      viewfinder.style.top = ((ch - boxH) / 2) + "px";
-      viewfinder.style.width = boxW + "px";
-      viewfinder.style.height = boxH + "px";
+      viewfinder.style.left = m.left + "px";
+      viewfinder.style.top = m.top + "px";
+      viewfinder.style.width = m.boxW + "px";
+      viewfinder.style.height = m.boxH + "px";
+    }
+
+    // 离屏渲染：直接用离屏 Pannellum 查看器绘制完整画布，再取 WebGL canvas 导出 JPEG
+    function renderOffscreenToJpeg(panoUrl, pitchDeg, yawDeg, hfovDeg, width, height) {
+      return new Promise(function(resolve, reject) {
+        var offDiv = document.createElement("div");
+        offDiv.style.cssText =
+          "position:fixed;left:0;top:0;width:" + width + "px;height:" + height + "px;" +
+          "opacity:0;pointer-events:none;z-index:-100;overflow:hidden;";
+        document.body.appendChild(offDiv);
+
+        var viewer = pannellum.viewer(offDiv, {
+          type: "equirectangular",
+          panorama: panoUrl,
+          autoLoad: true,
+          showControls: false,
+          showFullscreenCtrl: false,
+          showZoomCtrl: false,
+          compass: false,
+          autoRotate: 0,
+          hfov: hfovDeg,
+          pitch: pitchDeg,
+          yaw: yawDeg,
+          pixelRatio: 1
+        });
+
+        var done = false;
+        var timer = setTimeout(function() {
+          if (!done) { cleanup(); reject(new Error("渲染超时")); }
+        }, 25000);
+
+        function cleanup() {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          try { viewer.destroy(); } catch (e) {}
+          try { offDiv.remove(); } catch (e) {}
+        }
+
+        viewer.on("load", function() {
+          setTimeout(function() {
+            try {
+              viewer.setPitch(pitchDeg);
+              viewer.setYaw(yawDeg);
+              viewer.setHfov(hfovDeg);
+
+              setTimeout(function() {
+                try {
+                  var canvas = offDiv.querySelector("canvas");
+                  if (!canvas) { cleanup(); reject(new Error("未找到离屏画布")); return; }
+                  var dataUrl = canvas.toDataURL("image/jpeg", 0.95);
+                  if (!dataUrl || dataUrl === "data:,") {
+                    cleanup();
+                    reject(new Error("导出画布为空"));
+                    return;
+                  }
+                  cleanup();
+                  resolve(dataUrl);
+                } catch (err) {
+                  cleanup();
+                  reject(err);
+                }
+              }, 220);
+            } catch (err) {
+              cleanup();
+              reject(err);
+            }
+          }, 120);
+        });
+      });
     }
 
     function setExportButtonBusy(busy, text) {
       var btn = document.getElementById("btnExportCamera");
       btn.disabled = busy || exporting;
-      btn.textContent = text || (busy ? "⏳ 渲染中..." : "⬇ 导出当前视角");
+      btn.textContent = text || (busy ? "⏳ 渲染中..." : "⬇ 导出当前取景");
     }
 
     async function exportVirtualCamera() {
       if (exporting || !currentViewer) return;
       exporting = true;
+
       var scene = scenes.find(function(s) { return s.sceneId === currentSceneId; });
       if (!scene) { exporting = false; return; }
-      var maxSide = safeMaxSide();
-      var dims = calcDimensions(selectedAspectRatio, selectedShortEdge, maxSide);
-      var width = dims.width, height = dims.height;
-      setExportButtonBusy(true, "⏳ 渲染 " + width + "×" + height + "...");
-      var prog = document.getElementById("camExportProgress"), progBar = document.getElementById("camExportProgressBar");
-      prog.classList.add("visible"); progBar.style.width = "15%";
+
+      var prog = document.getElementById("camExportProgress");
+      var progBar = document.getElementById("camExportProgressBar");
+      prog.classList.add("visible");
+      progBar.style.width = "15%";
+      setExportButtonBusy(true, "⏳ 计算完整像素...");
 
       try {
         var panoUrl = scene.local ? scene.image : (cacheGet(currentSceneId) || scene.image);
-        var pitch = currentViewer.getPitch(), yaw = currentViewer.getYaw(), hfov = currentViewer.getHfov();
+        var pitch = currentViewer.getPitch();
+        var yaw = currentViewer.getYaw();
+        var hfovMain = currentViewer.getHfov();
+
+        // 1. 计算取景框对应的真实水平 FOV
+        var metrics = getViewfinderMetrics();
+        var hfovBox = 2 * Math.atan(
+          metrics.fracW * Math.tan(((hfovMain * Math.PI) / 180) / 2)
+        ) * 180 / Math.PI;
+
+        // 2. 读取全景原图尺寸，计算取景框完整原生像素
+        var imgSize = await getImageSize(panoUrl);
+        var panoW = imgSize ? imgSize.width : 8192;
+        var naturalW = Math.max(1, Math.round(panoW * (hfovBox / 360)));
+        var naturalH = Math.max(1, Math.round(naturalW / selectedAspectRatio));
+
+        // 3. 设备安全上限保护
+        var maxSide = safeMaxSide();
+        var maxArea = 16000000; // 1600万像素，兼容移动端 Canvas
+        var width = naturalW;
+        var height = naturalH;
+
+        if (width > maxSide || height > maxSide) {
+          var s1 = maxSide / Math.max(width, height);
+          width = Math.max(1, Math.round(width * s1));
+          height = Math.max(1, Math.round(height * s1));
+        }
+        if (width * height > maxArea) {
+          var s2 = Math.sqrt(maxArea / (width * height));
+          width = Math.max(1, Math.round(width * s2));
+          height = Math.max(1, Math.round(height * s2));
+        }
+
+        setExportButtonBusy(true, "⏳ 导出 " + width + "×" + height + "...");
         progBar.style.width = "40%";
-        var result = await renderOffscreen(panoUrl, pitch, yaw, hfov, width, height, selectedFormat);
-        progBar.style.width = "85%";
-        var ext = selectedFormat.mime === "image/jpeg" ? "jpg" : "png";
-        var url = URL.createObjectURL(result.blob);
-        progBar.style.width = "100%";
+
+        // 4. 离屏渲染并直接输出 JPEG
+        var dataUrl = await renderOffscreenToJpeg(panoUrl, pitch, yaw, hfovBox, width, height);
+        progBar.style.width = "90%";
+
         var link = document.createElement("a");
-        link.download = "virtual_camera_" + width + "x" + height + "." + ext;
-        link.href = url;
-        document.body.appendChild(link); link.click(); document.body.removeChild(link);
-        setTimeout(function() { URL.revokeObjectURL(url); }, 5000);
+        link.download = "virtual_camera_" + width + "x" + height + ".jpg";
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        progBar.style.width = "100%";
         setTimeout(function() { prog.classList.remove("visible"); }, 600);
       } catch (err) {
         prog.classList.remove("visible");
-        alert("导出失败：" + err.message + "\n\n请尝试降低分辨率后重试。");
-      } finally { exporting = false; setExportButtonBusy(false); }
+        alert("导出失败：" + err.message);
+      } finally {
+        exporting = false;
+        setExportButtonBusy(false);
+      }
     }
 
     function createCameraPanel() {
       var ratioBox = document.getElementById("camRatioBtns");
       ASPECT_PRESETS.forEach(function(p) {
-        var b = document.createElement("button"); b.textContent = p.label;
+        var b = document.createElement("button");
+        b.textContent = p.label;
         if (Math.abs(p.ratio - selectedAspectRatio) < 0.01) b.classList.add("active");
         b.addEventListener("click", function() {
           selectedAspectRatio = p.ratio;
           ratioBox.querySelectorAll("button").forEach(function(x) { x.classList.remove("active"); });
-          b.classList.add("active"); updateViewfinder();
+          b.classList.add("active");
+          updateViewfinder();
         });
         ratioBox.appendChild(b);
       });
-      var resBox = document.getElementById("camResBtns");
-      RESOLUTION_PRESETS.forEach(function(r) {
-        var b = document.createElement("button"); b.textContent = r.label;
-        if (r.shortEdge === selectedShortEdge) b.classList.add("active");
-        b.addEventListener("click", function() {
-          selectedShortEdge = r.shortEdge;
-          resBox.querySelectorAll("button").forEach(function(x) { x.classList.remove("active"); });
-          b.classList.add("active");
-        });
-        resBox.appendChild(b);
-      });
-      var fmtBox = document.getElementById("camFmtBtns");
-      FORMAT_PRESETS.forEach(function(f) {
-        var b = document.createElement("button"); b.textContent = f.label;
-        if (f === selectedFormat) b.classList.add("active");
-        b.addEventListener("click", function() {
-          selectedFormat = f;
-          fmtBox.querySelectorAll("button").forEach(function(x) { x.classList.remove("active"); });
-          b.classList.add("active");
-        });
-        fmtBox.appendChild(b);
-      });
+
       document.getElementById("btnExportCamera").addEventListener("click", exportVirtualCamera);
-      var toggle = document.getElementById("camToggle"), panel = document.getElementById("cameraPanel");
+
+      var toggle = document.getElementById("camToggle");
+      var panel = document.getElementById("cameraPanel");
       toggle.addEventListener("click", function() {
         var open = panel.classList.toggle("mobile-open");
         toggle.classList.toggle("hidden", open);
@@ -793,14 +908,123 @@
       requestAnimationFrame(tick);
     }
 
+    // ============================================================
+    // 12. 游戏引导式入站教程
+    // ============================================================
+    var GUIDE_STEPS = [
+      {
+        selector: "#btnLocalImport",
+        title: "📁 导入本地全景",
+        desc: "点击这里把手机或电脑里的 360 全景照片导入查看。全程本地处理，不上传服务器。"
+      },
+      {
+        selector: "#btnTutorial",
+        title: "📖 教程中心",
+        desc: "这里可以随时打开「全景图查看教程」和「本网站使用教程」。"
+      },
+      {
+        selector: "#btnDownload",
+        title: "⬇ 下载原图",
+        desc: "下载未压缩的原始全景照片。点击会强制弹出查看教程，滑动到底部后才能下载。"
+      },
+      {
+        selector: "#cameraPanel",
+        title: "📷 虚拟相机导出",
+        desc: "选择画幅比例，拖动主画面让目标落在白框内，点导出即可按取景框完整像素直接保存 JPG 高清平面图。"
+      }
+    ];
+
+    var guideOverlay = document.getElementById("guideOverlay");
+    var guideHighlight = document.getElementById("guideHighlight");
+    var guideTip = document.getElementById("guideTip");
+    var guideStep = document.getElementById("guideStep");
+    var guideTitle = document.getElementById("guideTitle");
+    var guideDesc = document.getElementById("guideDesc");
+    var guideSkip = document.getElementById("guideSkip");
+    var guideNext = document.getElementById("guideNext");
+    var guideIndex = 0;
+    var guideActive = false;
+
+    function startGuide() {
+      guideActive = true;
+      guideIndex = 0;
+      guideOverlay.classList.add("visible");
+      renderGuideStep();
+    }
+
+    function renderGuideStep() {
+      if (guideIndex >= GUIDE_STEPS.length) {
+        finishGuide();
+        return;
+      }
+      var step = GUIDE_STEPS[guideIndex];
+      var target = document.querySelector(step.selector);
+      if (!target) {
+        guideIndex++;
+        renderGuideStep();
+        return;
+      }
+
+      if (step.selector === "#cameraPanel" && window.innerWidth <= 640) {
+        var panel = document.getElementById("cameraPanel");
+        if (!panel.classList.contains("mobile-open")) {
+          panel.classList.add("mobile-open");
+          document.getElementById("camToggle").classList.add("hidden");
+        }
+      }
+      // 强制回流拿准确尺寸
+      target.getBoundingClientRect();
+
+      var rect = target.getBoundingClientRect();
+      var pad = 6;
+
+      guideHighlight.style.left = (rect.left - pad) + "px";
+      guideHighlight.style.top = (rect.top - pad) + "px";
+      guideHighlight.style.width = (rect.width + pad * 2) + "px";
+      guideHighlight.style.height = (rect.height + pad * 2) + "px";
+
+      guideStep.textContent = "步骤 " + (guideIndex + 1) + " / " + GUIDE_STEPS.length;
+      guideTitle.textContent = step.title;
+      guideDesc.textContent = step.desc;
+
+      var tipW = Math.min(280, window.innerWidth - 32);
+      guideTip.style.maxWidth = tipW + "px";
+
+      var tipLeft = rect.left + rect.width / 2 - tipW / 2;
+      tipLeft = Math.max(16, Math.min(tipLeft, window.innerWidth - tipW - 16));
+      var tipTop = rect.bottom + 14;
+      var estimatedHeight = 155;
+      if (tipTop + estimatedHeight > window.innerHeight - 20) {
+        tipTop = rect.top - estimatedHeight - 14;
+        if (tipTop < 10) tipTop = 10;
+      }
+
+      guideTip.style.left = tipLeft + "px";
+      guideTip.style.top = tipTop + "px";
+
+      guideNext.textContent = (guideIndex === GUIDE_STEPS.length - 1) ? "完成" : "下一步";
+    }
+
+    function finishGuide() {
+      guideActive = false;
+      guideOverlay.classList.remove("visible");
+      try { localStorage.setItem(GUIDE_DONE_KEY, "1"); } catch (e) {}
+    }
+
+    guideSkip.addEventListener("click", function() { finishGuide(); });
+    guideNext.addEventListener("click", function() { guideIndex++; renderGuideStep(); });
+
+    window.addEventListener("resize", function() {
+      if (guideActive) renderGuideStep();
+    });
+
     window.addEventListener("beforeunload", function() {
       if (currentViewer) { try { currentViewer.destroy(); } catch (e) {} }
-      if (offViewer) { try { offViewer.destroy(); } catch (e) {} }
       Object.keys(blobCache).forEach(function(k) { URL.revokeObjectURL(blobCache[k]); });
     });
 
     // ============================================================
-    // 12. 初始化
+    // 13. 初始化
     // ============================================================
     showLoading("正在加载全景引擎...");
 
@@ -815,10 +1039,18 @@
         "https://unpkg.com/pannellum@2.5.6/build/pannellum.js",
         "https://cdnjs.cloudflare.com/ajax/libs/pannellum/2.5.6/pannellum.js"
       ];
-      function tryCss(i) { if (i >= cssUrls.length) return; var l = document.createElement("link"); l.rel = "stylesheet"; l.href = cssUrls[i]; l.onerror = function() { tryCss(i + 1); }; document.head.appendChild(l); }
+      function tryCss(i) {
+        if (i >= cssUrls.length) return;
+        var l = document.createElement("link");
+        l.rel = "stylesheet";
+        l.href = cssUrls[i];
+        l.onerror = function() { tryCss(i + 1); };
+        document.head.appendChild(l);
+      }
       function tryJs(i, res, rej) {
         if (i >= jsUrls.length) { rej(new Error("3 个 CDN 全部失败")); return; }
-        var s = document.createElement("script"); s.src = jsUrls[i];
+        var s = document.createElement("script");
+        s.src = jsUrls[i];
         s.onload = function() { if (window.pannellum) res(); else tryJs(i + 1, res, rej); };
         s.onerror = function() { tryJs(i + 1, res, rej); };
         document.head.appendChild(s);
